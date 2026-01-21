@@ -49,7 +49,7 @@ def main():
     # Configuration
     SEED = 42
     BATCH_SIZE = 128
-    N_EPOCHS = 5
+    N_EPOCHS = 3  # ~200 steps is enough for MNIST to plateau
     LR = 1e-3
     D_MODEL = 64
     D_HIDDEN = 128
@@ -94,6 +94,8 @@ def main():
             "d_hidden": D_HIDDEN,
             "n_blocks": N_BLOCKS,
             "activation": "gelu",
+            "input_dim": 784,
+            "output_dim": 10,
         },
         dataset="MNIST",
         optimizer="Adam",
@@ -109,6 +111,9 @@ def main():
         save_dir="experiments",
         config=config
     )
+    
+    # Store architecture for Network Explorer visualization
+    experiment.set_architecture(model)
     
     # Select samples to track (5-10 from different classes)
     sample_indices = []
