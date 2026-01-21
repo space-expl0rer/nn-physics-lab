@@ -230,12 +230,12 @@ class GradientObserver(Observer):
                     'shape': list(grad.shape),
                 }
                 
-                # Percentiles
+                # Percentiles (move to same device as gradient)
                 flat = grad.view(-1)
-                percentiles = torch.tensor(self.config.percentiles) / 100.0
+                percentiles = torch.tensor(self.config.percentiles, device=grad.device) / 100.0
                 layer_data['percentiles'] = torch.quantile(
                     flat.float(), percentiles
-                ).tolist()
+                ).cpu().tolist()
                 
                 data['layers'][name] = layer_data
         
@@ -312,14 +312,14 @@ class WeightObserver(Observer):
             
             # Weight change since last observation
             if name in self.prev_weights:
-                delta = (weight - self.prev_weights[name]).norm(2).item()
+                delta = (weight.cpu() - self.prev_weights[name]).norm(2).item()
                 layer_data['delta_norm'] = delta
             
             # Histogram (less frequently)
             if step % self.track_histograms_every == 0:
                 flat = weight.view(-1).cpu()
                 hist, bin_edges = np.histogram(
-                    flat.numpy(), 
+                    flat.detach().numpy(), 
                     bins=self.config.histogram_bins
                 )
                 layer_data['histogram'] = {
