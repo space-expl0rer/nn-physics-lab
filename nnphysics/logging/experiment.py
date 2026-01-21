@@ -124,6 +124,62 @@ class Experiment:
             if isinstance(obs, (SampleObserver, GeometryObserver)):
                 obs.set_samples(x, y)
     
+    def set_architecture(self, model: nn.Module):
+        """
+        Extract and store architecture metadata from the model.
+        
+        This enables the Network Explorer to visualize the model structure.
+        """
+        layers = []
+        total_params = 0
+        
+        for name, module in model.named_modules():
+            if isinstance(module, nn.Linear):
+                params = module.weight.numel() + (module.bias.numel() if module.bias is not None else 0)
+                total_params += params
+                layers.append({
+                    'name': name,
+                    'type': 'Linear',
+                    'in_features': module.in_features,
+                    'out_features': module.out_features,
+                    'param_name': f'{name}.weight',
+                    'params': params,
+                })
+            elif isinstance(module, (nn.ReLU, nn.GELU, nn.Tanh, nn.Sigmoid)):
+                layers.append({
+                    'name': name,
+                    'type': 'Activation',
+                    'activation': module.__class__.__name__,
+                })
+            elif isinstance(module, nn.LayerNorm):
+                layers.append({
+                    'name': name,
+                    'type': 'LayerNorm',
+                    'normalized_shape': list(module.normalized_shape),
+                })
+            elif isinstance(module, nn.Dropout):
+                layers.append({
+                    'name': name,
+                    'type': 'Dropout',
+                    'p': module.p,
+                })
+        
+        # Try to get input/output shapes from config
+        input_shape = None
+        output_shape = None
+        if self.config:
+            if 'input_dim' in self.config.model_config:
+                input_shape = str(self.config.model_config['input_dim'])
+            if 'output_dim' in self.config.model_config:
+                output_shape = str(self.config.model_config['output_dim'])
+        
+        self.metadata['architecture'] = {
+            'layers': layers,
+            'total_params': total_params,
+            'input_shape': input_shape,
+            'output_shape': output_shape,
+        }
+    
     def log_step(
         self,
         model: nn.Module,
@@ -236,9 +292,23 @@ class Experiment:
         
         Returns a structure that's easy to index by step and visualize.
         """
+        # Build config dict for frontend (flatten optimizer settings)
+        frontend_config = None
+        if self.config:
+            frontend_config = {
+                'optimizer': self.config.optimizer,
+                'learning_rate': self.config.optimizer_config.get('lr'),
+                'weight_decay': self.config.optimizer_config.get('weight_decay', 0),
+                'batch_size': self.config.batch_size,
+                'd_model': self.config.model_config.get('d_model'),
+                'n_blocks': self.config.model_config.get('n_blocks'),
+                'total_params': self.metadata.get('architecture', {}).get('total_params'),
+            }
+        
         return {
             'metadata': self.metadata,
-            'config': self.config.to_dict() if self.config else None,
+            'config': frontend_config,
+            'architecture': self.metadata.get('architecture'),
             'steps': [step.step for step in self.history],
             'timestamps': [step.timestamp for step in self.history],
             'scalars': {

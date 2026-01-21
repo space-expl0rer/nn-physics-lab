@@ -230,12 +230,12 @@ class GradientObserver(Observer):
                     'shape': list(grad.shape),
                 }
                 
-                # Percentiles
+                # Percentiles (move to same device as gradient)
                 flat = grad.view(-1)
-                percentiles = torch.tensor(self.config.percentiles) / 100.0
+                percentiles = torch.tensor(self.config.percentiles, device=grad.device) / 100.0
                 layer_data['percentiles'] = torch.quantile(
                     flat.float(), percentiles
-                ).tolist()
+                ).cpu().tolist()
                 
                 data['layers'][name] = layer_data
         

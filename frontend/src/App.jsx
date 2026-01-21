@@ -20,6 +20,7 @@ import { WeightsPanel } from './components/panels/WeightsPanel'
 import { SamplesPanel } from './components/panels/SamplesPanel'
 import { GeometryPanel } from './components/panels/GeometryPanel'
 import { ComparisonPanel } from './components/panels/ComparisonPanel'
+import NetworkExplorer from './components/panels/NetworkExplorer'
 
 // Panel configuration - makes it easy to add/remove panels
 const AVAILABLE_PANELS = [
@@ -30,6 +31,7 @@ const AVAILABLE_PANELS = [
   { id: 'samples', name: 'Samples', component: SamplesPanel },
   { id: 'geometry', name: 'Geometry', component: GeometryPanel },
   { id: 'comparison', name: 'Compare', component: ComparisonPanel },
+  { id: 'network', name: 'Network', component: NetworkExplorer },
 ]
 
 export default function App() {
