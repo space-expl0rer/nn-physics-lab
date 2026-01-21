@@ -32,6 +32,7 @@ import clsx from 'clsx'
 // Input layer node
 function InputNode({ data, selected }) {
   return (
+<<<<<<< HEAD
     <div className={clsx(
       'px-4 py-3 rounded-lg border-2 bg-nn-surface-2 min-w-[120px] text-center transition-all',
       selected ? 'border-nn-accent shadow-lg shadow-nn-accent/20' : 'border-nn-border'
@@ -677,3 +678,17 @@ export default function NetworkExplorer() {
     </div>
   )
 }
+=======
+    &lt;div className={clsx(
+      'px-4 py-3 rounded-lg border-2 bg-nn-surface-2 min-w-[120px] text-center transition-all',
+      selected ? 'border-nn-accent shadow-lg shadow-nn-accent/20' : 'border-nn-border'
+    )}&gt;
+      &lt;div className="text-xs text-nn-text-dim mb-1"&gt;Input&lt;/div&gt;
+      &lt;div className="text-lg font-mono text-nn-text"&gt;{data.shape}&lt;/div&gt;
+      &lt;Handle type="source" position={Position.Right} className="!bg-nn-accent !w-3 !h-3" /&gt;
+    &lt;/div&gt;
+  )
+}
+
+// ... rest of file
+>>>>>>> f71d189835e7fe9033c6488f42dd0960d31a1ccc

@@ -94,6 +94,8 @@ def main():
             "d_hidden": D_HIDDEN,
             "n_blocks": N_BLOCKS,
             "activation": "gelu",
+            "input_dim": 784,
+            "output_dim": 10,
         },
         dataset="MNIST",
         optimizer="Adam",
